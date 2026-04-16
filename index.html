@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>BWU Student Intelligence System</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#f5f7fa;--bg2:#ffffff;--bg3:#f0f4f8;--bg4:#e8edf5;
+  --border:#e1e7f0;--border2:#c8d4e8;
+  --text:#1a2332;--text2:#4a5568;--text3:#8a9ab5;
+  --green:#059669;--green-l:#d1fae5;--green-b:#a7f3d0;
+  --blue:#2563eb;--blue-l:#dbeafe;--blue-b:#93c5fd;
+  --amber:#d97706;--amber-l:#fef3c7;--amber-b:#fcd34d;
+  --red:#dc2626;--red-l:#fee2e2;--red-b:#fca5a5;
+  --purple:#7c3aed;--purple-l:#f3e8ff;--purple-b:#d8b4fe;
+  --pink:#db2777;--pink-l:#fce7f3;--pink-b:#f9a8d4;
+  --cyan:#0891b2;--cyan-l:#cffafe;--cyan-b:#67e8f9;
+  --orange:#ea580c;--orange-l:#ffedd5;--orange-b:#fdba74;
+  --teal:#0f766e;--teal-l:#ccfbf1;--teal-b:#5eead4;
+  --r:10px;--r2:14px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:13.5px}
+
+/* ── SIDEBAR ── */
+.sidebar{width:220px;background:linear-gradient(180deg,#0f172a 0%,#1e293b 100%);display:flex;flex-direction:column;flex-shrink:0;transition:width .25s ease;border-right:1px solid rgba(255,255,255,.06)}
+.sidebar.mini{width:58px}
+.logo-area{padding:16px 14px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:10px;min-height:60px}
+.logo-icon{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#059669,#2563eb);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;box-shadow:0 0 16px rgba(5,150,105,.4)}
+.logo-text{overflow:hidden;white-space:nowrap}
+.logo-name{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:#f1f5f9;letter-spacing:.3px}
+.logo-sub{font-size:9px;color:#64748b;margin-top:1px}
+nav{flex:1;padding:10px 7px;overflow-y:auto}
+.nav-section{font-size:8.5px;color:#475569;text-transform:uppercase;letter-spacing:1.2px;padding:10px 8px 5px;overflow:hidden;white-space:nowrap}
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 9px;border-radius:8px;cursor:pointer;color:#94a3b8;margin:1px 0;transition:all .15s;overflow:hidden;white-space:nowrap;border-left:3px solid transparent;font-size:12.5px}
+.nav-item:hover{background:rgba(255,255,255,.06);color:#e2e8f0}
+.nav-item.active{color:#fff;font-weight:600}
+.ni-dashboard.active{background:rgba(5,150,105,.18);border-left-color:#059669}
+.ni-placement.active{background:rgba(37,99,235,.18);border-left-color:#2563eb}
+.ni-analysis.active{background:rgba(217,119,6,.18);border-left-color:#d97706}
+.ni-gender.active{background:rgba(219,39,119,.18);border-left-color:#db2777}
+.ni-gap.active{background:rgba(220,38,38,.18);border-left-color:#dc2626}
+.ni-streams.active{background:rgba(124,58,237,.18);border-left-color:#7c3aed}
+.ni-skills.active{background:rgba(8,145,178,.18);border-left-color:#0891b2}
+.ni-chatbot.active{background:rgba(234,88,12,.18);border-left-color:#ea580c}
+.ni-ico{font-size:15px;width:18px;text-align:center;flex-shrink:0}
+.sb-foot{padding:10px 7px;border-top:1px solid rgba(255,255,255,.07)}
+.sb-btn{width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#64748b;border-radius:7px;padding:6px;cursor:pointer;font-size:11px;font-family:'DM Sans',sans-serif}
+.sb-btn:hover{background:rgba(255,255,255,.1);color:#94a3b8}
+
+/* ── MAIN ── */
+.shell{display:flex;height:100vh}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.topbar{height:58px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;gap:12px;flex-shrink:0;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.page-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;flex:1;background:linear-gradient(90deg,#059669,#2563eb,#7c3aed);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.chip{background:var(--bg3);border:1px solid var(--border2);color:var(--text3);font-size:10px;padding:3px 9px;border-radius:16px;white-space:nowrap}
+.live-dot{width:6px;height:6px;border-radius:50%;background:#059669;box-shadow:0 0 6px rgba(5,150,105,.6);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* ── API BAR ── */
+.apibar{background:linear-gradient(90deg,#f0fdf4,#eff6ff);border-bottom:1px solid #bae6fd;padding:6px 20px;display:flex;align-items:center;gap:10px;flex-shrink:0;flex-wrap:wrap}
+.api-lbl{font-size:10px;color:#0369a1;font-weight:700;white-space:nowrap}
+.api-toggle{display:flex;border:1px solid var(--border2);border-radius:7px;overflow:hidden}
+.api-tab{padding:4px 12px;font-size:10px;font-weight:600;cursor:pointer;border:none;background:#fff;color:#64748b;font-family:'DM Sans',sans-serif;transition:all .15s}
+.api-tab:first-child{border-right:1px solid var(--border2)}
+.api-tab.active.p1{background:linear-gradient(90deg,#7c3aed,#2563eb);color:#fff}
+.api-tab.active.p2{background:linear-gradient(90deg,#059669,#0891b2);color:#fff}
+.api-inp{flex:1;min-width:160px;max-width:300px;background:#fff;border:1px solid var(--blue-b);border-radius:6px;padding:4px 9px;color:var(--text);font-size:11px;outline:none;font-family:monospace}
+.api-inp:focus{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue-l)}
+.api-save{background:linear-gradient(90deg,#7c3aed,#059669);color:#fff;border:none;border-radius:6px;padding:4px 12px;cursor:pointer;font-size:10px;font-weight:700;font-family:'DM Sans',sans-serif}
+.api-status{font-size:10px}
+
+/* ── YEAR FILTER ── */
+.ybar{padding:6px 20px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:9px;flex-shrink:0;flex-wrap:wrap;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.y-lbl{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
+.y-group{display:flex;gap:4px}
+.ybtn{padding:4px 12px;border-radius:16px;border:1.5px solid var(--border2);background:#fff;color:var(--text2);font-size:10px;font-weight:600;cursor:pointer;transition:all .15s;white-space:nowrap;font-family:'DM Sans',sans-serif}
+.ybtn:hover{border-color:var(--purple);color:var(--purple)}
+.ybtn.active{color:#fff;border-color:transparent}
+.ybtn[data-y=all].active{background:linear-gradient(90deg,#059669,#2563eb)}
+.ybtn[data-y="2024"].active{background:linear-gradient(90deg,#d97706,#dc2626)}
+.ybtn[data-y="2025"].active{background:linear-gradient(90deg,#7c3aed,#2563eb)}
+.ybtn[data-y="2026"].active{background:linear-gradient(90deg,#0891b2,#059669)}
+.y-stat{margin-left:auto;font-size:10px;color:var(--text2);background:var(--bg3);border:1px solid var(--border);padding:3px 10px;border-radius:14px;white-space:nowrap}
+
+/* ── CONTENT ── */
+.content{flex:1;overflow-y:auto;padding:16px 18px;background:linear-gradient(135deg,#f0fdf4 0%,#eff6ff 40%,#fdf4ff 100%)}
+.page{display:none}.page.active{display:block}
+
+/* ── KPI CARDS ── */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px;margin-bottom:14px}
+.kc{border-radius:13px;padding:13px 14px;position:relative;overflow:hidden;border:1px solid;transition:transform .2s,box-shadow .2s;cursor:default}
+.kc:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.1)}
+.kc.green{background:linear-gradient(135deg,#ecfdf5,#d1fae5);border-color:#86efac}
+.kc.blue{background:linear-gradient(135deg,#eff6ff,#dbeafe);border-color:#93c5fd}
+.kc.amber{background:linear-gradient(135deg,#fffbeb,#fef3c7);border-color:#fcd34d}
+.kc.purple{background:linear-gradient(135deg,#faf5ff,#f3e8ff);border-color:#d8b4fe}
+.kc.pink{background:linear-gradient(135deg,#fdf2f8,#fce7f3);border-color:#f9a8d4}
+.kc.cyan{background:linear-gradient(135deg,#ecfeff,#cffafe);border-color:#67e8f9}
+.kc.orange{background:linear-gradient(135deg,#fff7ed,#ffedd5);border-color:#fdba74}
+.kc.teal{background:linear-gradient(135deg,#f0fdfa,#ccfbf1);border-color:#5eead4}
+.kc.red{background:linear-gradient(135deg,#fff5f5,#fee2e2);border-color:#fca5a5}
+.k-ico{font-size:20px;margin-bottom:6px;display:block}
+.k-val{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;line-height:1;margin-bottom:3px}
+.kc.green .k-val{color:#065f46}.kc.blue .k-val{color:#1e3a8a}.kc.amber .k-val{color:#92400e}
+.kc.purple .k-val{color:#4c1d95}.kc.pink .k-val{color:#9d174d}.kc.cyan .k-val{color:#164e63}
+.kc.orange .k-val{color:#9a3412}.kc.teal .k-val{color:#134e4a}.kc.red .k-val{color:#991b1b}
+.k-lbl{font-size:9.5px;color:#374151;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.k-sub{font-size:9px;color:#6b7280;margin-top:3px}
+.k-glow{position:absolute;right:-8px;bottom:-8px;width:55px;height:55px;border-radius:50%;filter:blur(14px);opacity:.35}
+.kc.green .k-glow{background:#22c55e}.kc.blue .k-glow{background:#3b82f6}.kc.amber .k-glow{background:#f59e0b}
+.kc.purple .k-glow{background:#a855f7}.kc.pink .k-glow{background:#ec4899}.kc.cyan .k-glow{background:#06b6d4}
+.kc.orange .k-glow{background:#f97316}.kc.teal .k-glow{background:#14b8a6}.kc.red .k-glow{background:#ef4444}
+
+/* ── INSIGHT CARDS ── */
+.insight-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.ic{border-radius:10px;padding:12px 14px;border-left:4px solid}
+.ic.critical{background:#fff5f5;border-left-color:#dc2626;border:1px solid #fca5a5;border-left:4px solid #dc2626}
+.ic.warning{background:#fffbeb;border-left-color:#d97706;border:1px solid #fcd34d;border-left:4px solid #d97706}
+.ic.success{background:#f0fdf4;border-left-color:#059669;border:1px solid #86efac;border-left:4px solid #059669}
+.ic.info{background:#eff6ff;border-left-color:#2563eb;border:1px solid #93c5fd;border-left:4px solid #2563eb}
+.ic-head{font-size:11px;font-weight:700;color:var(--text);margin-bottom:4px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ic-body{font-size:10.5px;color:var(--text2);line-height:1.55}
+.tag{font-size:9px;padding:1px 6px;border-radius:8px;font-weight:700;flex-shrink:0}
+.tag.r{background:#fecaca;color:#991b1b}.tag.a{background:#fde68a;color:#92400e}
+.tag.g{background:#bbf7d0;color:#065f46}.tag.b{background:#bfdbfe;color:#1e40af}
+
+/* ── CHARTS ── */
+.chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.chart-grid.g3{grid-template-columns:1fr 1fr 1fr}
+.chart-grid.g1{grid-template-columns:1fr}
+.cc{background:#fff;border:1px solid var(--border);border-radius:13px;padding:14px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.cc.full{grid-column:1/-1}
+.cc-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px}
+.cc-title{font-size:12px;font-weight:600;color:var(--text)}
+.cc-sub{font-size:9.5px;color:var(--text3);margin-top:1px}
+.cc-tag{font-size:9px;padding:2px 7px;border-radius:10px;font-weight:600;white-space:nowrap}
+.cw{position:relative}
+.h170{height:170px}.h210{height:210px}.h260{height:260px}.h300{height:300px}.h340{height:340px}
+
+/* ── TABLES ── */
+.tbl-card{background:#fff;border:1px solid var(--border);border-radius:13px;overflow:hidden;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.tbl-head{padding:11px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:9px;background:var(--bg3)}
+.tbl-title{font-size:12px;font-weight:700;flex:1;color:var(--text)}
+.search{background:#fff;border:1px solid var(--border2);border-radius:6px;padding:4px 9px;color:var(--text);font-size:11px;width:150px;outline:none;font-family:'DM Sans',sans-serif}
+.search:focus{border-color:var(--blue)}
+.tbl-wrap{overflow-x:auto;max-height:340px;overflow-y:auto}
+table{width:100%;border-collapse:collapse}
+th{background:var(--bg3);color:var(--text3);font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;padding:8px 12px;text-align:left;border-bottom:1px solid var(--border);cursor:pointer;white-space:nowrap;position:sticky;top:0;z-index:1}
+th:hover{color:var(--text2)}
+td{padding:8px 12px;border-bottom:1px solid #f5f7fa;font-size:11.5px;color:var(--text)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#fafbfd}
+.badge{display:inline-block;font-size:9.5px;padding:2px 7px;border-radius:8px;font-weight:600}
+.badge.g{background:var(--green-l);color:#065f46;border:1px solid var(--green-b)}
+.badge.b{background:var(--blue-l);color:#1e3a8a;border:1px solid var(--blue-b)}
+.badge.a{background:var(--amber-l);color:#92400e;border:1px solid var(--amber-b)}
+.badge.r{background:var(--red-l);color:#991b1b;border:1px solid var(--red-b)}
+.badge.p{background:var(--purple-l);color:#4c1d95;border:1px solid var(--purple-b)}
+.badge.c{background:var(--cyan-l);color:#164e63;border:1px solid var(--cyan-b)}
+.badge.gr{background:#f3f4f6;color:#374151;border:1px solid #d1d5db}
+.pbar{height:5px;background:#e2e8f0;border-radius:3px;overflow:hidden;width:55px;display:inline-block;vertical-align:middle;margin-right:5px}
+.pfill{height:100%;border-radius:3px}
+
+/* ── FILTER ROW ── */
+.frow{display:flex;gap:7px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.flbl{font-size:10px;color:var(--text3)}
+select.fsel{background:#fff;border:1px solid var(--border2);color:var(--text);padding:4px 9px;border-radius:6px;font-size:11px;outline:none;cursor:pointer;font-family:'DM Sans',sans-serif}
+
+/* ── CHATBOT ── */
+.chat-shell{display:flex;height:calc(100vh - 58px - 34px - 34px);gap:12px}
+.chat-sidebar{width:235px;flex-shrink:0;display:flex;flex-direction:column;gap:9px;overflow-y:auto}
+.chat-main{flex:1;display:flex;flex-direction:column;background:#fff;border:1px solid var(--border);border-radius:13px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.07)}
+.chat-hdr{padding:12px 15px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:9px;background:linear-gradient(90deg,#f0fdf4,#eff6ff)}
+.ai-avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#059669,#2563eb);display:flex;align-items:center;justify-content:center;font-size:14px;box-shadow:0 3px 10px rgba(5,150,105,.3);flex-shrink:0}
+.chat-title{font-size:12px;font-weight:700;color:var(--text);font-family:'Syne',sans-serif}
+.chat-sub{font-size:9px;color:var(--text3);margin-top:1px}
+.msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:9px;background:#fafbfc}
+.mrow{display:flex;gap:7px;align-items:flex-start}
+.mrow.user{flex-direction:row-reverse}
+.av{width:27px;height:27px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
+.av.bot{background:linear-gradient(135deg,#059669,#2563eb);box-shadow:0 2px 8px rgba(5,150,105,.25)}
+.av.usr{background:#e2e8f0;border:1px solid var(--border2)}
+.bubble{max-width:85%;padding:9px 12px;border-radius:11px;font-size:12.5px;line-height:1.6;word-wrap:break-word;white-space:pre-wrap}
+.bubble.bot{background:#fff;border:1px solid var(--border);border-radius:3px 11px 11px 11px;color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.bubble.usr{background:linear-gradient(135deg,#eff6ff,#f0fdf4);border:1px solid var(--blue-b);border-radius:11px 3px 11px 11px;color:#1e3a8a}
+.bubble.err{background:var(--red-l);border:1px solid var(--red-b);color:#991b1b}
+.typing{display:flex;gap:4px;align-items:center;padding:2px 0}
+.typing span{width:6px;height:6px;border-radius:50%;animation:typ 1s infinite}
+.typing span:nth-child(1){background:#059669}.typing span:nth-child(2){background:#2563eb;animation-delay:.2s}.typing span:nth-child(3){background:#7c3aed;animation-delay:.4s}
+@keyframes typ{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-6px);opacity:1}}
+.msg-src{font-size:9px;color:var(--text3);margin-top:5px;padding-top:4px;border-top:1px solid var(--border)}
+.chat-inp-area{padding:10px 13px;border-top:1px solid var(--border);background:var(--bg3)}
+.chat-inp-row{display:flex;gap:7px}
+.chat-ta{flex:1;background:#fff;border:1px solid var(--border2);border-radius:8px;padding:8px 11px;color:var(--text);font-size:12.5px;resize:none;outline:none;min-height:38px;max-height:90px;font-family:'DM Sans',sans-serif;line-height:1.5}
+.chat-ta:focus{border-color:var(--green);box-shadow:0 0 0 2px rgba(5,150,105,.12)}
+.send-btn{background:linear-gradient(135deg,#059669,#047857);color:#fff;border:none;border-radius:8px;padding:8px 15px;cursor:pointer;font-size:12px;font-weight:700;flex-shrink:0;transition:all .15s;box-shadow:0 3px 10px rgba(5,150,105,.25);font-family:'DM Sans',sans-serif}
+.send-btn:hover{transform:translateY(-1px);box-shadow:0 5px 15px rgba(5,150,105,.35)}
+.send-btn:disabled{background:#e2e8f0;color:var(--text3);cursor:not-allowed;transform:none;box-shadow:none}
+.info-box{background:#fff;border:1px solid var(--border);border-radius:11px;padding:12px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.ib-title{font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--text3);margin-bottom:7px}
+.qq{padding:6px 9px;background:var(--bg3);border:1px solid var(--border);border-radius:7px;cursor:pointer;font-size:10.5px;color:var(--text2);margin-bottom:4px;transition:all .15s;line-height:1.4}
+.qq:hover{background:#f0fdf4;border-color:#86efac;color:#065f46}
+.stat-row{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid var(--border)}
+.stat-row:last-child{border-bottom:none}
+.sk{font-size:10px;color:var(--text3)}.sv{font-size:11px;font-weight:700}
+
+::-webkit-scrollbar{width:4px;height:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+
+@media(max-width:860px){
+  .chart-grid,.chart-grid.g3{grid-template-columns:1fr}
+  .kpi-grid{grid-template-columns:repeat(2,1fr)}
+  .sidebar{width:58px}
+  .logo-text,.nav-section,.nav-item span:not(.ni-ico){display:none}
+  .chat-sidebar{display:none}
+  .insight-row{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- ════ SIDEBAR ════ -->
+<aside class="sidebar" id="sidebar">
+  <div class="logo-area">
+    <div class="logo-icon">🎓</div>
+    <div class="logo-text" id="logo-txt">
+      <div class="logo-name">BWU Intelligence</div>
+      <div class="logo-sub">Advanced Analytics</div>
+    </div>
+  </div>
+  <nav>
+    <div class="nav-section" id="ns1">OVERVIEW</div>
+    <div class="nav-item ni-dashboard active" data-p="dashboard" onclick="goNav(this)"><span class="ni-ico">📊</span><span>Dashboard</span></div>
+    <div class="nav-item ni-placement" data-p="placement" onclick="goNav(this)"><span class="ni-ico">🏆</span><span>Placement</span></div>
+    <div class="nav-section" id="ns2">DEEP ANALYSIS</div>
+    <div class="nav-item ni-analysis" data-p="analysis" onclick="goNav(this)"><span class="ni-ico">🔬</span><span>Engg vs Non-Engg</span></div>
+    <div class="nav-item ni-gender" data-p="gender" onclick="goNav(this)"><span class="ni-ico">👥</span><span>Gender Analysis</span></div>
+    <div class="nav-item ni-gap" data-p="gap" onclick="goNav(this)"><span class="ni-ico">⚠️</span><span>Gap & Root Cause</span></div>
+    <div class="nav-section" id="ns3">DATA</div>
+    <div class="nav-item ni-streams" data-p="streams" onclick="goNav(this)"><span class="ni-ico">🎯</span><span>All Streams</span></div>
+    <div class="nav-item ni-skills" data-p="skills" onclick="goNav(this)"><span class="ni-ico">🧠</span><span>Skills Impact</span></div>
+    <div class="nav-section" id="ns4">AI</div>
+    <div class="nav-item ni-chatbot" data-p="chatbot" onclick="goNav(this)"><span class="ni-ico">💬</span><span>AI Chatbot</span></div>
+  </nav>
+  <div class="sb-foot">
+    <button class="sb-btn" onclick="toggleSB()" id="sb-btn">◀ Collapse</button>
+  </div>
+</aside>
+
+<!-- ════ MAIN ════ -->
+<div class="main">
+  <div class="topbar">
+    <div class="page-title" id="ptitle">📊 Dashboard Overview</div>
+    <span class="chip">5,879 Students</span>
+    <span class="chip" id="yr-chip">All Batches</span>
+    <div style="display:flex;align-items:center;gap:5px;font-size:10px;color:var(--text3)"><div class="live-dot"></div>Live System</div>
+  </div>
+
+  <!-- API BAR -->
+  <div class="apibar">
+    <span class="api-lbl">🤖 AI Provider</span>
+    <div class="api-toggle">
+      <button class="api-tab p1 active" id="tab-p1" onclick="switchProv('p1')">Provider A</button>
+      <button class="api-tab p2" id="tab-p2" onclick="switchProv('p2')">Provider B</button>
+    </div>
+    <input class="api-inp" id="api-key" type="password" placeholder="Paste your API key here..."/>
+    <button class="api-save" onclick="saveKey()">Save Key ✓</button>
+    <span class="api-status" id="api-stat" style="color:#ef4444">⬤ Not set</span>
+  </div>
+
+  <!-- YEAR FILTER -->
+  <div class="ybar">
+    <span class="y-lbl">📅 Year</span>
+    <div class="y-group">
+      <button class="ybtn active" data-y="all" onclick="setYear('all',this)">All Years</button>
+      <button class="ybtn" data-y="2024" onclick="setYear('2024',this)">2023-24</button>
+      <button class="ybtn" data-y="2025" onclick="setYear('2025',this)">2024-25</button>
+      <button class="ybtn" data-y="2026" onclick="setYear('2026',this)">2025-26</button>
+    </div>
+    <span class="y-stat" id="y-stat">All 5,879 students · 2,266 placed · 38.5% rate</span>
+  </div>
+
+  <div class="content">
+
+  <!-- ════ DASHBOARD ════ -->
+  <div class="page active" id="pg-dashboard">
+    <div class="kpi-grid">
+      <div class="kc green"><span class="k-ico">👥</span><div class="k-val" id="kv-total">5,879</div><div class="k-lbl">Total Students</div><div class="k-sub">3 batches combined</div><div class="k-glow"></div></div>
+      <div class="kc blue"><span class="k-ico">✅</span><div class="k-val" id="kv-placed">2,266</div><div class="k-lbl">Students Placed</div><div class="k-sub" id="kv-rate">38.5% overall rate</div><div class="k-glow"></div></div>
+      <div class="kc amber"><span class="k-ico">🔧</span><div class="k-val" id="kv-eng">30.5%</div><div class="k-lbl">Engineering Rate</div><div class="k-sub" id="kv-eng-n">869 / 2,846</div><div class="k-glow"></div></div>
+      <div class="kc teal"><span class="k-ico">🏥</span><div class="k-val" id="kv-neng">46.1%</div><div class="k-lbl">Non-Engg Rate</div><div class="k-sub" id="kv-neng-n">1,397 / 3,033</div><div class="k-glow"></div></div>
+      <div class="kc pink"><span class="k-ico">👩</span><div class="k-val" id="kv-female">41.8%</div><div class="k-lbl">Female Rate</div><div class="k-sub">vs 36.4% male</div><div class="k-glow"></div></div>
+      <div class="kc purple"><span class="k-ico">⭐</span><div class="k-val" id="kv-cgpa">8.25</div><div class="k-lbl">Median CGPA</div><div class="k-sub">4,111 records</div><div class="k-glow"></div></div>
+      <div class="kc orange"><span class="k-ico">⚠️</span><div class="k-val" id="kv-bl">648</div><div class="k-lbl">With Backlogs</div><div class="k-sub">11% of students</div><div class="k-glow"></div></div>
+      <div class="kc red"><span class="k-ico">📉</span><div class="k-val" id="kv-drop">−21.2</div><div class="k-lbl">Rate Drop (pts)</div><div class="k-sub">2023-24 → 2025-26</div><div class="k-glow"></div></div>
+    </div>
+    <div class="insight-row">
+      <div class="ic critical"><div class="ic-head">🚨 Critical Placement Decline <span class="tag r">URGENT</span></div><div class="ic-body">Overall rate crashed from 47.8% (2023-24) to 26.6% (2025-26) — a 21.2 point fall. Engineering hit worst at 21.8% in 2025-26. 1,452 registered students unplaced in latest batch (71%).</div></div>
+      <div class="ic success"><div class="ic-head">✅ Female Students Consistently Lead <span class="tag g">+5.4 pts</span></div><div class="ic-body">Female placement rate (41.8%) beats male (36.4%) across all 3 years. In 2024-25, gap peaked at +7.4 pts. Female students in Non-Engineering excel at 46.3% vs 44.9% for males.</div></div>
+      <div class="ic warning"><div class="ic-head">⚠️ Profile Gap = #1 Blocker <span class="tag a">97% unprofiled</span></div><div class="ic-body">97.2% of unplaced Engineering students have no training/project listed. 96.8% of unplaced Non-Eng students have no skills in profile. Documentation is the single biggest barrier to placement.</div></div>
+      <div class="ic info"><div class="ic-head">📋 Non-Engg Outperforms by 15.6 pts <span class="tag b">Consistent</span></div><div class="ic-body">Healthcare, pharma, and nursing streams drive Non-Engineering advantage. B.Sc Nursing: 92%, Pharmacy: 75.9%, BBA HM: 59.1%. These streams maintain high rates even in difficult 2025-26 batch.</div></div>
+    </div>
+    <div class="chart-grid">
+      <div class="cc"><div class="cc-head"><div><div class="cc-title">Year-wise Placement Rate Trend</div><div class="cc-sub">Overall · Engineering · Non-Engineering</div></div><span class="cc-tag badge r">Declining</span></div><div class="cw h210"><canvas id="c-trend"></canvas></div></div>
+      <div class="cc"><div class="cc-head"><div><div class="cc-title">Batch Volume vs Placed</div><div class="cc-sub">Students enrolled and placed per batch</div></div></div><div class="cw h210"><canvas id="c-vol"></canvas></div></div>
+    </div>
+    <div class="chart-grid g3">
+      <div class="cc"><div class="cc-head"><div><div class="cc-title">Programme Level</div><div class="cc-sub">UG · Masters · Diploma</div></div></div><div class="cw h170"><canvas id="c-prog"></canvas></div></div>
+      <div class="cc"><div class="cc-head"><div><div class="cc-title">Registration Status</div><div class="cc-sub">Current batch registration</div></div></div><div class="cw h170"><canvas id="c-reg"></canvas></div></div>
+      <div class="cc"><div class="cc-head"><div><div class="cc-title">Geographic Spread</div><div class="cc-sub">Top states</div></div></div><div class="cw h170"><canvas id="c-states"></canvas></div></div>
+    </div>
+  </div>
+
+  <!-- ════ PLACEMENT ════ -->
+  <div class="page" id="pg-placement">
+    <div class="kpi-grid">
+      <div class="kc green"><span class="k-ico">🏆</span><div class="k-val" id="pk-placed">2,266</div><div class="k-lbl">Total Placed</div><div class="k-sub">all batches</div><div class="k-glow"></div></div>
+      <div class="kc blue"><span class="k-ico">📊</span><div class="k-val" id="pk-rate">38.5%</div><div class="k-lbl">Overall Rate</div><div class="k-sub" id="pk-year">3-year combined</div><div class="k-glow"></div></div>
+      <div class="kc teal"><span class="k-ico">🏥</span><div class="k-val">92%</div><div class="k-lbl">Best Stream Rate</div><div class="k-sub">B.Sc Nursing</div><div class="k-glow"></div></div>
+      <div class="kc red"><span class="k-ico">❌</span><div class="k-val">4 streams</div><div class="k-lbl">Zero Rate (2025-26)</div><div class="k-sub">GNM · Optometry · Psychology · M.Pharmacy</div><div class="k-glow"></div></div>
+      <div class="kc orange"><span class="k-ico">🏢</span><div class="k-val">RGCIRC</div><div class="k-lbl">Top Recruiter</div><div class="k-sub">81 students hired</div><div class="k-glow"></div></div>
+      <div class="kc amber"><span class="k-ico">📅</span><div class="k-val">47.8%</div><div class="k-lbl">Best Year Rate</div><div class="k-sub">2023-24 batch</div><div class="k-glow"></div></div>
+    </div>
+    <div class="chart-grid">
+      <div class="cc full"><div class="cc-head"><div><div class="cc-title">Stream Placement Rates — Sorted Best to Worst</div><div class="cc-sub">Green ≥60% · Amber ≥40% · Red &lt;40% · Grey = 0%</div></div><span class="cc-tag badge g">Top 28 streams</span></div><div class="cw h300"><canvas id="c-srates"></canvas></div></div>
+      <div class="cc"><div class="cc-head"><div><div class="cc-title">Top 15 Hiring Companies</div><div class="cc-sub">Students placed per organisation</div></div></div><div class="cw h260"><canvas id="c-companies"></canvas></div></div>
+      <div class="cc"><div class="cc-head"><div><div class="cc-title">Category × Year Placement Rate</div><div class="cc-sub">Engineering vs Non-Engineering by year</div></div></div><div class="cw h260"><canvas id="c-cat-yr"></canvas></div></div>
+    </div>
+    <div class="tbl-card">
+      <div class="tbl-head"><span class="tbl-title">📋 Stream-wise Year-wise Placement Data</span><input class="search" placeholder="Search stream..." oninput="filterTbl('pl-t',this.value)"/></div>
+      <div class="tbl-wrap"><table id="pl-t"><thead><tr><th onclick="sortTbl('pl-t',0)">Stream ↕</th><th onclick="sortTbl('pl-t',1)">Category</th><th onclick="sortTbl('pl-t',2)">2023-24 ↕</th><th onclick="sortTbl('pl-t',3)">2024-25 ↕</th><th onclick="sortTbl('pl-t',4)">2025-26 ↕</th><th onclick="sortTbl('pl-t',5)">Total ↕</th><th onclick="sortTbl('pl-t',6)">Rate ↕</th></tr></thead><tbody id="pl-body"></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- ════ ANALYSIS ════ -->
+  <div class="page" id="pg-analysis">
+    <div class="kpi-grid">
+      <div class="kc blue"><span class="k-ico">🔧</span><div class="k-val">2,846</div><div class="k-lbl">Engineering Students</div><div class="k-sub">30.5% placement rate</div><div class="k-glow"></div></div>
+      <div class="kc teal"><span class="k-ico">🏥</span><div class="k-val">3,033</div><div class="k-lbl">Non-Engg Students</div><div class="k-sub">46.1% placement rate</div><div class="k-glow"></div></div>
+      <div class="kc green"><span class="k-ico">📈</span><div class="k-val">+15.6 pts</div><div class="k-lbl">Non-Engg Advantage</div><div class="k-sub">3-year consistent gap</div><div class="k-glow"></div></div>
+      <div class="kc amber"><span class="k-ico">🎓</span><div class="k-val">85%+</div><div class="k-lbl">Best Academic Band</div><div class="k-sub">58.9% rate in 2024-25</div><div class="k-glow"></div></div>
+    </div>
+    <div class="chart-grid">
+      <div class="cc"><div class="cc-head"><div><div class="cc-title">Academic Band vs Placement Rate — Engineering</div><div class="cc-sub">How academic % affects placement chances by year</div></div></div><div class="cw h210"><canvas id="c-acad-band"></canvas></div></div>
+      <div class="cc"><div class="cc-head"><div><div class="cc-title">Skills: Placed vs Unplaced — Engineering</div><div class="cc-sub">Average scores comparison (SS Att is Very High impact)</div></div></div><div class="cw h210"><canvas id="c-skills-eng"></canvas></div></div>
+      <div class="cc"><div class="cc-head"><div><div class="cc-title">Training Factor — Non-Engineering</div><div class="cc-sub">With vs Without training placement rates by year</div></div></div><div class="cw h210"><canvas id="c-training"></canvas></div></div>
+      <div class="cc"><div class="cc-head"><div><div class="cc-title">Skills: Placed vs Unplaced — Non-Engineering</div><div class="cc-sub">Average scores comparison across metrics</div></div></div><div class="cw h210"><canvas id="c-skills-neng"></canvas></div></div>
+    </div>
+    <div class="insight-row">
+      <div class="ic success"><div class="ic-head">🎓 85%+ Academic Band = Best Outcomes <span class="tag g">58.9% rate</span></div><div class="ic-body">Students scoring 85%+ achieved 58.9% placement in 2024-25 — highest of all bands. The 2025-26 drop to 40.4% shows market-wide pressure but this band still leads. Focus on raising academic %.</div></div>
+      <div class="ic warning"><div class="ic-head">🧠 Soft Skills Attendance = Top Predictor <span class="tag a">+8.6 pts gap</span></div><div class="ic-body">Placed Engineering students averaged 49.7% SS attendance vs 41.1% unplaced — an 8.6pt gap rated "Very High" impact. Aptitude attendance gap is +6.3 pts. Mandatory attendance could unlock +18 pts.</div></div>
+      <div class="ic info"><div class="ic-head">📚 Training Uplift is Inconsistent <span class="tag b">+5.7→−3.3→+3.8</span></div><div class="ic-body">Non-Engg training uplift was +5.7 pts in 2023-24, turned negative in 2024-25 (−3.3 pts), recovered to +3.8 in 2025-26. Content quality and market alignment need recalibration.</div></div>
+      <div class="ic critical"><div class="ic-head">🏥 Healthcare Streams Dominate <span class="tag r">Non-Engg wins</span></div><div class="ic-body">Nursing (92%), Pharmacy (75.9%), BBA HM (59.1%) drive Non-Engg's lead. These streams have dedicated employer pipelines. Engineering needs similar MoU-driven placement infrastructure.</div></div>
+    </div>
+  </div>
+
+  <!-- ════ GENDER ════ -->
+  <div class="page" id="pg-gender">
+    <div class="kpi-grid">
+      <div class="kc pink"><span class="k-ico">👩</span><div class="k-val">1,992</div><div class="k-lbl">Female Students</div><div class="k-sub">41.8% placement rate</div><div class="k-glow"></div></div>
+      <div class="kc blue"><span class="k-ico">👨</span><div class="k-val">3,845</div><div class="k-lbl">Male Students</div><div class="k-sub">36.4% placement rate</div><div class="k-glow"></div></div>
+      <div class="kc green"><span class="k-ico">📈</span><div class="k-val">+5.4 pts</div><div class="k-lbl">Female Lead</div><div class="k-sub">3-year average gap</div><div class="k-glow"></div></div>
+      <div class="kc amber"><span class="k-ico">🏆</span><div class="k-val">+7.4 pts</div><div class="k-lbl">Peak Female Lead</div><div class="k-sub">2024-25 (50% vs 42.6%)</div><div class="k-glow"></div></div>
+    </div>
+    <div class="chart-grid">
+      <div class="cc"><div class="cc-head"><div><div class="cc-title">Male vs Female Placement Rate — Year-wise</div><div class="cc-sub">Female consistently outperforms across all 3 batches</div></div><span class="cc-tag badge g">Female leads all years</span></div><div class="cw h210"><canvas id="c-gender-yr"></canvas></div></div>
+      <div class="cc"><div class="cc-head"><div><div class="cc-title">Gender × Category Breakdown</div><div class="cc-sub">Placement rates by gender and branch type</div></div></div><div class="cw h210"><canvas id="c-gender-cat"></canvas></div></div>
+    </div>
+    <div class="tbl-card">
+      <div class="tbl-head"><span class="tbl-title">👥 Full Gender × Category × Year Breakdown</span></div>
+      <div class="tbl-wrap"><table><thead><tr><th>Category</th><th>2023-24 Placed</th><th>2023-24 Rate</th><th>2024-25 Placed</th><th>2024-25 Rate</th><th>2025-26 Placed</th><th>2025-26 Rate</th><th>3-Yr Rate</th></tr></thead><tbody>
+        <tr><td><strong>Engg — Male</strong></td><td>149/424</td><td><span style="color:#059669;font-weight:700">35.1%</span></td><td>295/730</td><td><span style="color:#059669;font-weight:700">40.4%</span></td><td>219/1053</td><td><span style="color:#d97706;font-weight:700">20.8%</span></td><td><span class="badge b">30.0%</span></td></tr>
+        <tr><td><strong>Engg — Female</strong></td><td>39/107</td><td><span style="color:#059669;font-weight:700">36.4%</span></td><td>89/222</td><td><span style="color:#059669;font-weight:700">40.1%</span></td><td>78/310</td><td><span style="color:#d97706;font-weight:700">25.2%</span></td><td><span class="badge g">32.2%</span></td></tr>
+        <tr><td><strong>Non-Engg — Male</strong></td><td>245/427</td><td><span style="color:#059669;font-weight:700">57.4%</span></td><td>347/776</td><td><span style="color:#d97706;font-weight:700">44.7%</span></td><td>143/435</td><td><span style="color:#d97706;font-weight:700">32.9%</span></td><td><span class="badge b">44.9%</span></td></tr>
+        <tr><td><strong>Non-Engg — Female</strong></td><td>153/300</td><td><span style="color:#059669;font-weight:700">51.0%</span></td><td>308/572</td><td><span style="color:#059669;font-weight:700">53.8%</span></td><td>165/481</td><td><span style="color:#d97706;font-weight:700">34.3%</span></td><td><span class="badge g">46.3%</span></td></tr>
+        <tr style="background:#f0fdf4"><td><strong>TOTAL — Male</strong></td><td>394/851</td><td>46.3%</td><td>642/1506</td><td>42.6%</td><td>362/1488</td><td>24.3%</td><td><strong>36.4%</strong></td></tr>
+        <tr style="background:#fdf2f8"><td><strong>TOTAL — Female</strong></td><td>192/407</td><td>47.2%</td><td>397/794</td><td>50.0%</td><td>243/791</td><td>30.7%</td><td><strong>41.8%</strong></td></tr>
+      </tbody></table></div>
+    </div>
+    <div class="insight-row">
+      <div class="ic success"><div class="ic-head">👩 Female Leads in ALL 3 Years <span class="tag g">Consistent</span></div><div class="ic-body">2023-24: +0.9 pts · 2024-25: +7.4 pts · 2025-26: +6.4 pts. Non-Engineering female students (46.3%) are the highest performing subgroup. Female enrollment in Engineering (only 639 students) should be expanded to leverage this advantage.</div></div>
+      <div class="ic info"><div class="ic-head">🔧 Engineering Gender Gap is Smaller <span class="tag b">+2.2 pts female</span></div><div class="ic-body">Within Engineering, females (32.2%) marginally outperform males (30.0%). The main gender advantage is in Non-Engineering where female students show stronger outcomes — possibly due to healthcare stream concentration (Nursing, BMLT) which are female-majority.</div></div>
+    </div>
+  </div>
+
+  <!-- ════ GAP ANALYSIS ════ -->
+  <div class="page" id="pg-gap">
+    <div class="kpi-grid">
+      <div class="kc red"><span class="k-ico">❌</span><div class="k-val">1,877</div><div class="k-lbl">Unplaced (Registered)</div><div class="k-sub">47.9% of all registered</div><div class="k-glow"></div></div>
+      <div class="kc orange"><span class="k-ico">🔧</span><div class="k-val">97.2%</div><div class="k-lbl">No Training (Engg)</div><div class="k-sub">995 of 1,024 unplaced</div><div class="k-glow"></div></div>
+      <div class="kc amber"><span class="k-ico">📝</span><div class="k-val">96.8%</div><div class="k-lbl">No Skills (Non-Engg)</div><div class="k-sub">826 of 853 unplaced</div><div class="k-glow"></div></div>
+      <div class="kc red"><span class="k-ico">📅</span><div class="k-val">71.0%</div><div class="k-lbl">Unplaced Rate 2025-26</div><div class="k-sub">1,452 of registered</div><div class="k-glow"></div></div>
+    </div>
+    <div class="chart-grid">
+      <div class="cc"><div class="cc-head"><div><div class="cc-title">Root Causes — Unplaced Registered Students</div><div class="cc-sub">Engineering vs Non-Engineering gap factors (%)</div></div><span class="cc-tag badge r">Critical gaps</span></div><div class="cw h210"><canvas id="c-rootcause"></canvas></div></div>
+      <div class="cc"><div class="cc-head"><div><div class="cc-title">Unplaced Students Trend — Registered Only</div><div class="cc-sub">Growing crisis: 99 → 326 → 1,452 unplaced</div></div><span class="cc-tag badge r">Crisis 2025-26</span></div><div class="cw h210"><canvas id="c-unplaced"></canvas></div></div>
+    </div>
+    <div class="tbl-card">
+      <div class="tbl-head"><span class="tbl-title">🎯 Recommended Intervention Priority Matrix</span></div>
+      <div class="tbl-wrap"><table><thead><tr><th>Priority</th><th>Intervention</th><th>Target Group</th><th>Expected Impact</th><th>Timeline</th></tr></thead><tbody>
+        <tr><td><span class="badge r">P1 Critical</span></td><td>Mandatory internship / live project</td><td>Engg 2025-26 (1,363 students)</td><td style="color:#059669;font-weight:600">+7–10 pts rate</td><td><span class="badge r">Immediate</span></td></tr>
+        <tr><td><span class="badge r">P1 Critical</span></td><td>Skills & profile documentation drive</td><td>826 unprofile Non-Engg</td><td style="color:#059669;font-weight:600">Unlock employer screening</td><td><span class="badge r">Immediate</span></td></tr>
+        <tr><td><span class="badge r">P1 Critical</span></td><td>Aptitude attendance tracking + alerts</td><td>Engg students &lt;40% attendance</td><td style="color:#059669;font-weight:600">+18 pts potential</td><td><span class="badge a">Next semester</span></td></tr>
+        <tr><td><span class="badge a">P2 High</span></td><td>Employer MoU drive for zero-rate streams</td><td>Optometry, Agri, Psychology</td><td style="color:#059669;font-weight:600">Open new pipelines</td><td>3–6 months</td></tr>
+        <tr><td><span class="badge a">P2 High</span></td><td>Backlog clearance + fast-track remedial</td><td>145 students with backlogs</td><td style="color:#059669;font-weight:600">Unlock eligibility</td><td>Next semester</td></tr>
+        <tr><td><span class="badge a">P2 High</span></td><td>Curriculum refresh — MCA & BTech CSE-DS</td><td>2025-26 batch cohort</td><td>Address market gap</td><td>6–12 months</td></tr>
+        <tr><td><span class="badge b">P3 Moderate</span></td><td>Female enrollment drive in Engineering</td><td>School outreach programs</td><td>Leverage 32.2% female advantage</td><td>Long-term</td></tr>
+        <tr><td><span class="badge b">P3 Moderate</span></td><td>Non-Engg training tie-ups (hospitals, finance)</td><td>BBA, MBA, Animation</td><td>+3–6 pts training uplift</td><td>3–6 months</td></tr>
+      </tbody></table></div>
+    </div>
+  </div>
+
+  <!-- ════ STREAMS ════ -->
+  <div class="page" id="pg-streams">
+    <div class="frow">
+      <span class="flbl">Filter by:</span>
+      <select class="fsel" id="f-cat" onchange="filterStreams()"><option value="">All Categories</option><option>Engineering</option><option>Non-Engineering</option></select>
+      <select class="fsel" id="f-rate" onchange="filterStreams()"><option value="">All Rates</option><option value="high">High ≥60%</option><option value="mid">Mid 40–59%</option><option value="low">Low 1–39%</option><option value="zero">Zero 0%</option></select>
+    </div>
+    <div class="chart-grid">
+      <div class="cc full"><div class="cc-head"><div><div class="cc-title">All Streams — Placement Rate Overview</div><div class="cc-sub">Sorted by overall rate · Green≥60% · Amber≥40% · Red&lt;40%</div></div><span class="cc-tag badge g">Top 30 shown</span></div><div class="cw h340"><canvas id="c-all-str"></canvas></div></div>
+    </div>
+    <div class="tbl-card">
+      <div class="tbl-head"><span class="tbl-title">🎯 All Streams — Complete Year-wise Data</span><input class="search" placeholder="Search stream..." oninput="filterTbl('str-t',this.value)"/></div>
+      <div class="tbl-wrap"><table id="str-t"><thead><tr><th onclick="sortTbl('str-t',0)">Stream ↕</th><th onclick="sortTbl('str-t',1)">Category</th><th onclick="sortTbl('str-t',2)">2023-24 ↕</th><th onclick="sortTbl('str-t',3)">2024-25 ↕</th><th onclick="sortTbl('str-t',4)">2025-26 ↕</th><th onclick="sortTbl('str-t',5)">Total ↕</th><th onclick="sortTbl('str-t',6)">Placed ↕</th><th onclick="sortTbl('str-t',7)">Rate ↕</th></tr></thead><tbody id="str-body"></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- ════ SKILLS ════ -->
+  <div class="page" id="pg-skills">
+    <div class="kpi-grid">
+      <div class="kc green"><span class="k-ico">💡</span><div class="k-val">+8.6 pts</div><div class="k-lbl">SS Attendance Gap</div><div class="k-sub">Placed vs Unplaced Engg · Very High</div><div class="k-glow"></div></div>
+      <div class="kc blue"><span class="k-ico">🧮</span><div class="k-val">+4.6 pts</div><div class="k-lbl">SS Score Gap</div><div class="k-sub">Non-Engg placed vs unplaced · High</div><div class="k-glow"></div></div>
+      <div class="kc amber"><span class="k-ico">📅</span><div class="k-val">49.7%</div><div class="k-lbl">SS Attendance (Placed)</div><div class="k-sub">vs 41.1% unplaced Engg</div><div class="k-glow"></div></div>
+      <div class="kc purple"><span class="k-ico">📊</span><div class="k-val">+4.2 pts</div><div class="k-lbl">Soft Skills Score</div><div class="k-sub">Placed vs Unplaced (Engg) · High</div><div class="k-glow"></div></div>
+    </div>
+    <div class="chart-grid">
+      <div class="cc"><div class="cc-head"><div><div class="cc-title">Engineering — Skills Impact (Placed vs Unplaced)</div><div class="cc-sub">Avg scores across all placement-relevant metrics</div></div><span class="cc-tag badge r">SS Att = Very High</span></div><div class="cw h260"><canvas id="c-sk-eng"></canvas></div></div>
+      <div class="cc"><div class="cc-head"><div><div class="cc-title">Non-Engineering — Skills Impact</div><div class="cc-sub">Placed vs Unplaced — 5 key metrics</div></div><span class="cc-tag badge b">SS Score = High</span></div><div class="cw h260"><canvas id="c-sk-neng"></canvas></div></div>
+    </div>
+    <div class="tbl-card">
+      <div class="tbl-head"><span class="tbl-title">📊 Full Skills Impact Table — Engineering vs Non-Engineering</span></div>
+      <div class="tbl-wrap"><table><thead><tr><th>Metric</th><th>Engg Placed</th><th>Engg Unplaced</th><th>Engg Gap</th><th>Impact</th><th>Non-Engg Placed</th><th>Non-Engg Unplaced</th><th>Non-Engg Gap</th><th>Impact</th></tr></thead><tbody>
+        <tr><td>Class X %</td><td>71.7</td><td>68.8</td><td><span style="color:#059669;font-weight:700">+2.9</span></td><td><span class="badge a">Moderate</span></td><td>65.4</td><td>62.9</td><td><span style="color:#059669;font-weight:700">+2.5</span></td><td><span class="badge a">Moderate</span></td></tr>
+        <tr><td>Class XII %</td><td>76.3</td><td>73.6</td><td><span style="color:#059669;font-weight:700">+2.7</span></td><td><span class="badge a">Moderate</span></td><td>72.2</td><td>69.4</td><td><span style="color:#059669;font-weight:700">+2.8</span></td><td><span class="badge a">Moderate</span></td></tr>
+        <tr><td>Average Academic %</td><td>80.4</td><td>76.9</td><td><span style="color:#059669;font-weight:700">+3.5</span></td><td><span class="badge g">High</span></td><td>76.3</td><td>72.0</td><td><span style="color:#059669;font-weight:700">+4.3</span></td><td><span class="badge g">High</span></td></tr>
+        <tr><td>Soft Skills Score</td><td>71.4</td><td>67.2</td><td><span style="color:#059669;font-weight:700">+4.2</span></td><td><span class="badge g">High</span></td><td>62.8</td><td>58.2</td><td><span style="color:#059669;font-weight:700">+4.6</span></td><td><span class="badge g">High</span></td></tr>
+        <tr><td>Aptitude Score</td><td>65.1</td><td>63.5</td><td><span style="color:#059669;font-weight:700">+1.6</span></td><td><span class="badge a">Moderate</span></td><td>61.7</td><td>57.5</td><td><span style="color:#059669;font-weight:700">+4.2</span></td><td><span class="badge g">High</span></td></tr>
+        <tr style="background:#f0fdf4"><td><strong>Soft Skills Attendance %</strong></td><td>49.7</td><td>41.1</td><td><span style="color:#059669;font-weight:700">+8.6</span></td><td><span class="badge r">Very High</span></td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+        <tr style="background:#f0fdf4"><td><strong>Aptitude Attendance %</strong></td><td>56.7</td><td>50.4</td><td><span style="color:#059669;font-weight:700">+6.3</span></td><td><span class="badge r">Very High</span></td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+      </tbody></table></div>
+    </div>
+  </div>
+
+  <!-- ════ CHATBOT ════ -->
+  <div class="page" id="pg-chatbot">
+    <div class="chat-shell">
+      <div class="chat-sidebar">
+        <div class="info-box">
+          <div class="ib-title">💡 Smart Questions</div>
+          <div class="qq" onclick="askQ('Why did BWU placement crash from 47.8% to 26.6%? Analyse root causes and what urgent actions should the placement cell take.')">📉 Why did rate crash?</div>
+          <div class="qq" onclick="askQ('Compare Engineering vs Non-Engineering placement comprehensively — rates, trends, skills impact, top streams, and strategic recommendations.')">🔬 Engg vs Non-Engg deep dive</div>
+          <div class="qq" onclick="askQ('Female students outperform male in all 3 years. Provide a deep analysis and actionable recommendations to scale this advantage.')">👩 Female outperformance analysis</div>
+          <div class="qq" onclick="askQ('97.2% of unplaced Engineering students have no training listed. How critical is this? Give me a step-by-step action plan.')">🚨 Training gap action plan</div>
+          <div class="qq" onclick="askQ('Soft skills attendance has +8.6 pts Very High impact on Engineering placement. How should BWU act on this immediately?')">🧠 Soft skills strategy</div>
+          <div class="qq" onclick="askQ('Which streams have zero placement in 2025-26? What specific employer outreach and curriculum changes are needed for each?')">❌ Zero placement streams</div>
+          <div class="qq" onclick="askQ('Give me a full executive summary of BWU placement performance 2023-24 to 2025-26 with top 5 strategic priorities for the next academic year.')">📋 Executive summary</div>
+          <div class="qq" onclick="askQ('Based on trend data, which streams will likely perform best and worst in 2026-27? What should the placement cell do now to prepare?')">🔮 2026-27 predictions</div>
+          <div class="qq" onclick="askQ('How does the academic percentage band affect Engineering placement rate? What is the optimal target band and how can faculty support it?')">🎓 Academic band strategy</div>
+        </div>
+        <div class="info-box">
+          <div class="ib-title">📊 Live Stats</div>
+          <div class="stat-row"><span class="sk">Total Students</span><span class="sv" style="color:#059669">5,879</span></div>
+          <div class="stat-row"><span class="sk">3-Yr Placed</span><span class="sv" style="color:#2563eb">2,266 (38.5%)</span></div>
+          <div class="stat-row"><span class="sk">Engg Rate</span><span class="sv" style="color:#d97706">30.5%</span></div>
+          <div class="stat-row"><span class="sk">Non-Engg Rate</span><span class="sv" style="color:#059669">46.1%</span></div>
+          <div class="stat-row"><span class="sk">Female Rate</span><span class="sv" style="color:#db2777">41.8%</span></div>
+          <div class="stat-row"><span class="sk">Male Rate</span><span class="sv" style="color:#2563eb">36.4%</span></div>
+          <div class="stat-row"><span class="sk">Best Year</span><span class="sv" style="color:#d97706">2023-24 (47.8%)</span></div>
+          <div class="stat-row"><span class="sk">Worst Year</span><span class="sv" style="color:#dc2626">2025-26 (26.6%)</span></div>
+          <div class="stat-row"><span class="sk">Unplaced (Reg.)</span><span class="sv" style="color:#dc2626">1,877 (47.9%)</span></div>
+          <div class="stat-row"><span class="sk">No Training Engg</span><span class="sv" style="color:#dc2626">97.2%</span></div>
+        </div>
+      </div>
+      <div class="chat-main">
+        <div class="chat-hdr">
+          <div class="ai-avatar">🤖</div>
+          <div>
+            <div class="chat-title">BWU Advanced Intelligence</div>
+            <div class="chat-sub" id="chat-status">⚡ RAG loaded: 5,879 students + Placement Analysis Report (6 sheets) · Set API key to activate</div>
+          </div>
+        </div>
+        <div class="msgs" id="chat-msgs">
+          <div class="mrow"><div class="av bot">🤖</div>
+            <div class="bubble bot">👋 Hello! I'm your <strong>BWU Advanced Analytics AI</strong> — loaded with two data sources:
+
+📊 <strong>5,879 student records</strong> (Master Tracker 2024–2026)
+📈 <strong>Placement Analysis Report</strong> — Engineering vs Non-Engineering breakdown, gender analysis, root cause analysis, academic band impact, skills correlation, stream-wise year-wise rates
+
+Set your API key above, then ask me anything — I reason step by step over all the data to give you genuine strategic insights!</div>
+          </div>
+        </div>
+        <div class="chat-inp-area">
+          <div style="font-size:9.5px;color:var(--text3);margin-bottom:5px;display:flex;align-items:center;gap:8px">
+            <span>Enter to send · Shift+Enter for new line</span>
+            <span id="key-status" style="color:#ef4444">⬤ API key not set</span>
+          </div>
+          <div class="chat-inp-row">
+            <textarea class="chat-ta" id="chat-ta" placeholder="Ask a deep analytical question about BWU placement data..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat()}"></textarea>
+            <button class="send-btn" id="send-btn" onclick="sendChat()">Send ↗</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /shell -->
+
+<script>
+// ── PALETTE ──────────────────────────────────────────────────────
+const P=['#059669','#2563eb','#d97706','#7c3aed','#0891b2','#db2777','#ea580c','#0f766e','#dc2626','#4f46e5','#65a30d','#c026d3'];
+Chart.defaults.color='#64748b';Chart.defaults.borderColor='#e1e7f0';Chart.defaults.font.family="'DM Sans',sans-serif";Chart.defaults.font.size=11;
+const CS={};
+function mk(id,type,labels,ds,opts={}){
+  const el=document.getElementById(id);if(!el)return;
+  if(CS[id])CS[id].destroy();
+  CS[id]=new Chart(el,{type,data:{labels,datasets:ds},options:{responsive:true,maintainAspectRatio:false,animation:{duration:450,easing:'easeOutQuart'},plugins:{legend:{position:'bottom',labels:{boxWidth:10,padding:10,color:'#64748b',font:{size:10}}},tooltip:{backgroundColor:'#1e293b',borderColor:'#334155',borderWidth:1,titleColor:'#f1f5f9',bodyColor:'#94a3b8',padding:8,cornerRadius:7,callbacks:{label:ctx=>` ${ctx.dataset.label}: ${ctx.parsed.y??ctx.parsed.x}`}}},scales:['bar','line'].includes(type)?{x:{grid:{color:'#f5f7fa'},ticks:{color:'#94a3b8',maxRotation:30}},y:{grid:{color:'#f5f7fa'},ticks:{color:'#94a3b8'}}}:{},...opts}});
+}
+
+// ── ALL STREAMS DATA ─────────────────────────────────────────────
+const ALL_STREAMS=[
+  {n:'DIPLOMA EE / Diploma EE',cat:'Engineering',y24:'100%',y25:'87.1%',y26:'83.3%',tot:86,placed:76,rate:88.4},
+  {n:'B.Sc Nursing (all variants)',cat:'Non-Engineering',y24:'—',y25:'88.5%',y26:'100%',tot:75,placed:69,rate:92.0},
+  {n:'BSO',cat:'Non-Engineering',y24:'100%',y25:'—',y26:'—',tot:18,placed:18,rate:100.0},
+  {n:'B.Pharma / Bachelor of Pharmacy',cat:'Non-Engineering',y24:'88.6%',y25:'93.3%',y26:'55.4%',tot:154,placed:117,rate:75.9},
+  {n:'Diploma in Pharmacy',cat:'Non-Engineering',y24:'85.7%',y25:'82.4%',y26:'56.2%',tot:54,placed:41,rate:75.9},
+  {n:'Diploma ME / DIPLOMA ME',cat:'Engineering',y24:'76.9%',y25:'44.4%',y26:'72.7%',tot:33,placed:22,rate:66.7},
+  {n:'B.Com / BCOM',cat:'Non-Engineering',y24:'73.0%',y25:'55.9%',y26:'25.0%',tot:75,placed:47,rate:62.7},
+  {n:'BBA',cat:'Non-Engineering',y24:'76.8%',y25:'46.5%',y26:'57.3%',tot:310,placed:170,rate:54.8},
+  {n:'MBA',cat:'Non-Engineering',y24:'70.1%',y25:'67.0%',y26:'34.1%',tot:272,placed:156,rate:57.4},
+  {n:'BBA HM',cat:'Non-Engineering',y24:'68.7%',y25:'60.0%',y26:'51.9%',tot:438,placed:259,rate:59.1},
+  {n:'Master of Biotechnology',cat:'Non-Engineering',y24:'—',y25:'63.6%',y26:'—',tot:22,placed:14,rate:63.6},
+  {n:'BBA DM / BBA-DM',cat:'Non-Engineering',y24:'64.0%',y25:'25.0%',y26:'52.9%',tot:103,placed:45,rate:43.7},
+  {n:'MBA HM',cat:'Non-Engineering',y24:'63.2%',y25:'59.1%',y26:'35.7%',tot:88,placed:35,rate:39.8},
+  {n:'BSc Animation & Multimedia',cat:'Non-Engineering',y24:'47.7%',y25:'50.7%',y26:'33.3%',tot:123,placed:57,rate:46.3},
+  {n:'BTech CSE',cat:'Engineering',y24:'41.9%',y25:'—',y26:'—',tot:160,placed:67,rate:41.9},
+  {n:'DIPLOMA ECE-RA',cat:'Engineering',y24:'—',y25:'100%',y26:'—',tot:6,placed:6,rate:100.0},
+  {n:'BTech ECE-RA',cat:'Engineering',y24:'—',y25:'40.0%',y26:'—',tot:10,placed:4,rate:40.0},
+  {n:'BCA',cat:'Engineering',y24:'26.9%',y25:'35.8%',y26:'31.2%',tot:779,placed:252,rate:32.3},
+  {n:'BTech CSE-AIML',cat:'Engineering',y24:'—',y25:'40.4%',y26:'20.7%',tot:720,placed:190,rate:26.4},
+  {n:'BTech CSE-DS',cat:'Engineering',y24:'—',y25:'52.1%',y26:'16.5%',tot:378,placed:113,rate:29.9},
+  {n:'GNM (General Nursing)',cat:'Non-Engineering',y24:'—',y25:'85.0%',y26:'0.0%',tot:87,placed:34,rate:39.1},
+  {n:'MCA',cat:'Engineering',y24:'31.4%',y25:'36.2%',y26:'11.1%',tot:409,placed:104,rate:25.4},
+  {n:'B.Sc (ANCS) / BSC ANCS',cat:'Non-Engineering',y24:'36.8%',y25:'29.9%',y26:'22.2%',tot:192,placed:62,rate:32.3},
+  {n:'BMLT',cat:'Non-Engineering',y24:'45.9%',y25:'17.6%',y26:'—',tot:122,placed:32,rate:26.2},
+  {n:'LLB',cat:'Non-Engineering',y24:'41.7%',y25:'20.0%',y26:'18.4%',tot:85,placed:19,rate:22.4},
+  {n:'Bachelor of Agriculture',cat:'Non-Engineering',y24:'—',y25:'40.6%',y26:'7.0%',tot:103,placed:18,rate:17.5},
+  {n:'DIPLOMA CSE',cat:'Engineering',y24:'11.1%',y25:'17.7%',y26:'10.1%',tot:217,placed:27,rate:12.4},
+  {n:'MSC ANCS',cat:'Non-Engineering',y24:'25.0%',y25:'25.6%',y26:'19.0%',tot:84,placed:20,rate:23.8},
+  {n:'BBA LLB',cat:'Non-Engineering',y24:'0.0%',y25:'50.0%',y26:'3.6%',tot:51,placed:11,rate:21.6},
+  {n:'M.Pharmacy',cat:'Non-Engineering',y24:'—',y25:'63.6%',y26:'0.0%',tot:28,placed:7,rate:25.0},
+  {n:'B.Optometry (all)',cat:'Non-Engineering',y24:'—',y25:'46.2%',y26:'0.0%',tot:98,placed:18,rate:18.4},
+  {n:'DIPLOMA CIVIL',cat:'Engineering',y24:'—',y25:'—',y26:'0.0%',tot:15,placed:0,rate:0.0},
+  {n:'GNM 3rd Year',cat:'Non-Engineering',y24:'—',y25:'—',y26:'0.0%',tot:47,placed:0,rate:0.0},
+  {n:'M.Sc Applied Psychology',cat:'Non-Engineering',y24:'0.0%',y25:'—',y26:'0.0%',tot:26,placed:0,rate:0.0},
+  {n:'MCOM',cat:'Non-Engineering',y24:'—',y25:'—',y26:'10.0%',tot:10,placed:1,rate:10.0}
+];
+
+// Year-specific KPI data
+const YD={
+  all:{total:5879,placed:2266,rate:38.5,eng:30.5,engN:'869/2,846',neng:46.1,nengN:'1,397/3,033',female:41.8,cgpa:8.25,bl:648,drop:'−21.2',stat:'All 5,879 students · 2,266 placed · 38.5% rate'},
+  '2024':{total:1297,placed:620,rate:47.8,eng:35.4,engN:'188/531',neng:56.4,nengN:'432/766',female:47.2,cgpa:8.35,bl:89,drop:'Best year',stat:'2023-24 · 1,297 students · 620 placed · 47.8% rate'},
+  '2025':{total:2301,placed:1039,rate:45.2,eng:40.3,engN:'384/952',neng:48.6,nengN:'655/1,349',female:50.0,cgpa:8.18,bl:312,drop:'Peak female rate',stat:'2024-25 · 2,301 students · 1,039 placed · 45.2% rate'},
+  '2026':{total:2281,placed:607,rate:26.6,eng:21.8,engN:'297/1,363',neng:33.8,nengN:'310/918',female:30.7,cgpa:8.29,bl:247,drop:'CRISIS −21.2pts',stat:'2025-26 · 2,281 students · 607 placed · 26.6% rate'}
+};
+
+let CY='all',PROV='p1',API_KEY='';
+const getD=()=>YD[CY];
+
+// ── YEAR FILTER ──────────────────────────────────────────────────
+function setYear(y,btn){
+  CY=y;
+  document.querySelectorAll('.ybtn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const d=getD();
+  document.getElementById('y-stat').textContent=d.stat;
+  document.getElementById('yr-chip').textContent=y==='all'?'All Batches':y==='2024'?'2023-24':y==='2025'?'2024-25':'2025-26';
+  rebuildAll();
+}
+
+// ── BUILD ALL CHARTS ──────────────────────────────────────────────
+function rebuildAll(){bDash();bPlacement();bAnalysis();bGender();bGap();bStreams();bSkills();}
+
+function bDash(){
+  const d=getD();
+  const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v};
+  set('kv-total',d.total.toLocaleString());set('kv-placed',d.placed.toLocaleString());set('kv-rate',d.rate+'% overall rate');
+  set('kv-eng',d.eng+'%');set('kv-eng-n',d.engN);set('kv-neng',d.neng+'%');set('kv-neng-n',d.nengN);
+  set('kv-female',d.female+'%');set('kv-cgpa',d.cgpa);set('kv-bl',d.bl);set('kv-drop',typeof d.drop==='string'&&d.drop.includes('−')?d.drop:d.drop);
+
+  mk('c-trend','line',['2023-24','2024-25','2025-26'],[
+    {label:'Overall %',data:[47.8,45.2,26.6],borderColor:'#7c3aed',backgroundColor:'rgba(124,58,237,.1)',fill:true,tension:.4,pointRadius:6,pointBackgroundColor:'#7c3aed',borderWidth:2.5},
+    {label:'Engineering %',data:[35.4,40.3,21.8],borderColor:'#2563eb',tension:.4,pointRadius:5,pointBackgroundColor:'#2563eb',borderDash:[5,3],borderWidth:2},
+    {label:'Non-Engg %',data:[56.4,48.6,33.8],borderColor:'#059669',tension:.4,pointRadius:5,pointBackgroundColor:'#059669',borderDash:[5,3],borderWidth:2}
+  ],{scales:{y:{ticks:{callback:v=>v+'%'},min:0,max:70}}});
+
+  const yrs=CY==='all'?['2023-24','2024-25','2025-26']:[CY==='2024'?'2023-24':CY==='2025'?'2024-25':'2025-26'];
+  const tots=CY==='all'?[1297,2301,2281]:[d.total];
+  const pls=CY==='all'?[620,1039,607]:[d.placed];
+  mk('c-vol','bar',yrs,[
+    {label:'Total Students',data:tots,backgroundColor:'rgba(37,99,235,.3)',borderRadius:6,borderSkipped:false},
+    {label:'Placed',data:pls,backgroundColor:CY==='all'?['#059669cc','#2563ebcc','#dc2626cc']:['#059669cc'],borderRadius:6,borderSkipped:false}
+  ]);
+
+  const ug=CY==='all'?4208:CY==='2024'?1297*0.72|0:CY==='2025'?1785:1446;
+  const ms=CY==='all'?1126:CY==='2024'?320:CY==='2025'?400:406;
+  const dip=CY==='all'?545:CY==='2024'?0:CY==='2025'?116:429;
+  mk('c-prog','doughnut',['UG Programme','Masters','Diploma'],[{data:[ug,ms,dip],backgroundColor:['#2563eb','#059669','#d97706'],borderWidth:2,borderColor:'#fff',hoverOffset:6}],{plugins:{legend:{position:'right'}}});
+  mk('c-reg','doughnut',['Registered','Deregistered','Not Registered'],[{data:[3921,1664,294],backgroundColor:['#059669','#dc2626','#d97706'],borderWidth:2,borderColor:'#fff',hoverOffset:6}],{plugins:{legend:{position:'right'}}});
+  mk('c-states','bar',['W.Bengal','Jharkhand','Bihar','Tripura','Assam','U.P','Odisha','Meghalaya'],[{label:'Students',data:[5127,190,168,52,39,14,9,3],backgroundColor:P.map(c=>c+'99'),borderRadius:4}],{indexAxis:'y',plugins:{legend:{display:false}}});
+}
+
+function bPlacement(){
+  const sorted=ALL_STREAMS.filter(s=>s.tot>=5).sort((a,b)=>b.rate-a.rate).slice(0,28);
+  mk('c-srates','bar',sorted.map(s=>s.n.length>24?s.n.slice(0,24)+'…':s.n),[
+    {label:'Rate %',data:sorted.map(s=>s.rate),backgroundColor:sorted.map(s=>s.rate>=60?'#059669cc':s.rate>=40?'#d97706cc':s.rate>0?'#dc2626cc':'#94a3b8cc'),borderRadius:4,borderSkipped:false}
+  ],{plugins:{legend:{display:false}},scales:{x:{ticks:{callback:v=>v+'%'}}}});
+
+  mk('c-companies','bar',['RGCIRC','MedPlus','SPARKIIT','Axis Securities','HL Mando Anand','Vijaya Diagnostics','Rinex Tech','Apollo Pharmacy','Junomoneta','HL Mando India','Lenskart','Zenus Group','SmartED','Acmegrade','Amazon'],[
+    {label:'Hired',data:[81,66,31,27,27,24,23,22,22,21,19,19,18,16,12],backgroundColor:P.map(c=>c+'cc'),borderRadius:4}
+  ],{indexAxis:'y',plugins:{legend:{display:false}}});
+
+  mk('c-cat-yr','bar',['2023-24','2024-25','2025-26'],[
+    {label:'Engineering %',data:[35.4,40.3,21.8],backgroundColor:'#2563ebaa',borderRadius:5,borderSkipped:false},
+    {label:'Non-Engg %',data:[56.4,48.6,33.8],backgroundColor:'#059669aa',borderRadius:5,borderSkipped:false},
+    {label:'Overall %',data:[47.8,45.2,26.6],backgroundColor:'#7c3aedaa',borderRadius:5,borderSkipped:false}
+  ],{scales:{y:{ticks:{callback:v=>v+'%'}}}});
+
+  const tb=document.getElementById('pl-body');
+  tb.innerHTML=ALL_STREAMS.map(s=>`<tr><td><strong>${s.n}</strong></td><td><span class="badge ${s.cat==='Engineering'?'b':'g'}">${s.cat==='Engineering'?'Engg':'Non-Engg'}</span></td><td>${s.y24}</td><td>${s.y25}</td><td>${s.y26}</td><td>${s.tot}</td><td><div style="display:flex;align-items:center;gap:5px"><div class="pbar"><div class="pfill" style="width:${Math.min(s.rate,100)}%;background:${s.rate>=60?'#059669':s.rate>=40?'#d97706':s.rate>0?'#dc2626':'#94a3b8'}"></div></div><span style="font-weight:700;color:${s.rate>=60?'#059669':s.rate>=40?'#d97706':s.rate>0?'#dc2626':'#94a3b8'}">${s.placed} (${s.rate}%)</span></div></td></tr>`).join('');
+}
+
+function bAnalysis(){
+  const bands=['<60%','60-70%','70-75%','75-80%','80-85%','85%+'];
+  mk('c-acad-band','bar',bands,[
+    {label:'2023-24',data:[66.7,66.7,57.1,41.7,47.4,27.3],backgroundColor:'#d97706aa',borderRadius:4,borderSkipped:false},
+    {label:'2024-25',data:[22.2,25.3,29.9,35.4,43.7,58.9],backgroundColor:'#2563ebaa',borderRadius:4,borderSkipped:false},
+    {label:'2025-26',data:[0.0,20.9,14.6,21.3,22.9,40.4],backgroundColor:'#dc2626aa',borderRadius:4,borderSkipped:false}
+  ],{scales:{y:{ticks:{callback:v=>v+'%'}}}});
+
+  const metrics=['Class X %','Class XII %','Avg Acad %','SS Score','Apt Score','SS Att %','Apt Att %'];
+  mk('c-skills-eng','bar',metrics,[
+    {label:'Placed',data:[71.7,76.3,80.4,71.4,65.1,49.7,56.7],backgroundColor:'#059669aa',borderRadius:4,borderSkipped:false},
+    {label:'Unplaced',data:[68.8,73.6,76.9,67.2,63.5,41.1,50.4],backgroundColor:'#dc2626aa',borderRadius:4,borderSkipped:false}
+  ],{scales:{y:{min:35,max:90}}});
+
+  mk('c-training','bar',['2023-24','2024-25','2025-26'],[
+    {label:'With Training',data:[60.6,46.0,36.3],backgroundColor:'#059669aa',borderRadius:5,borderSkipped:false},
+    {label:'Without Training',data:[54.8,49.3,32.5],backgroundColor:'#94a3b8aa',borderRadius:5,borderSkipped:false}
+  ],{scales:{y:{ticks:{callback:v=>v+'%'}}}});
+
+  mk('c-skills-neng','bar',['Class X %','Class XII %','Avg Acad %','SS Score','Apt Score'],[
+    {label:'Placed',data:[65.4,72.2,76.3,62.8,61.7],backgroundColor:'#7c3aedaa',borderRadius:4,borderSkipped:false},
+    {label:'Unplaced',data:[62.9,69.4,72.0,58.2,57.5],backgroundColor:'#dc2626aa',borderRadius:4,borderSkipped:false}
+  ],{scales:{y:{min:55,max:82}}});
+}
+
+function bGender(){
+  mk('c-gender-yr','line',['2023-24','2024-25','2025-26'],[
+    {label:'Male %',data:[46.3,42.6,24.3],borderColor:'#2563eb',backgroundColor:'rgba(37,99,235,.1)',fill:true,tension:.4,pointRadius:6,pointBackgroundColor:'#2563eb',borderWidth:2.5},
+    {label:'Female %',data:[47.2,50.0,30.7],borderColor:'#db2777',backgroundColor:'rgba(219,39,119,.1)',fill:true,tension:.4,pointRadius:6,pointBackgroundColor:'#db2777',borderWidth:2.5}
+  ],{scales:{y:{ticks:{callback:v=>v+'%'}}}});
+  mk('c-gender-cat','bar',['Engg Male','Engg Female','Non-Engg Male','Non-Engg Female'],[
+    {label:'2023-24',data:[35.1,36.4,57.4,51.0],backgroundColor:'#d97706aa',borderRadius:4,borderSkipped:false},
+    {label:'2024-25',data:[40.4,40.1,44.7,53.8],backgroundColor:'#2563ebaa',borderRadius:4,borderSkipped:false},
+    {label:'2025-26',data:[20.8,25.2,32.9,34.3],backgroundColor:'#dc2626aa',borderRadius:4,borderSkipped:false}
+  ],{scales:{y:{ticks:{callback:v=>v+'%'}}}});
+}
+
+function bGap(){
+  mk('c-rootcause','bar',['No Training/Project (Engg)','No Skills Listed (Non-Engg)','Low Apt Att <50% (Engg)','Low Avg % <70%','Active Backlogs'],[
+    {label:'Engineering %',data:[97.2,20.0,37.6,14.7,7.9],backgroundColor:'#2563ebaa',borderRadius:4,borderSkipped:false},
+    {label:'Non-Engineering %',data:[null,96.8,2.1,16.5,7.5],backgroundColor:'#059669aa',borderRadius:4,borderSkipped:false}
+  ],{indexAxis:'y',scales:{x:{ticks:{callback:v=>v+'%'}}}});
+  mk('c-unplaced','bar',['2023-24','2024-25','2025-26'],[
+    {label:'Engineering Unplaced',data:[36,56,932],backgroundColor:'#2563ebaa',borderRadius:5,borderSkipped:false},
+    {label:'Non-Engg Unplaced',data:[63,270,520],backgroundColor:'#059669aa',borderRadius:5,borderSkipped:false}
+  ]);
+}
+
+function bStreams(){
+  const sorted=ALL_STREAMS.filter(s=>s.tot>=5).sort((a,b)=>b.rate-a.rate).slice(0,30);
+  mk('c-all-str','bar',sorted.map(s=>s.n.length>24?s.n.slice(0,24)+'…':s.n),[
+    {label:'Placement %',data:sorted.map(s=>s.rate),backgroundColor:sorted.map(s=>s.rate>=60?'#059669cc':s.rate>=40?'#d97706cc':s.rate>0?'#dc2626cc':'#94a3b8cc'),borderRadius:5,borderSkipped:false}
+  ],{plugins:{legend:{display:false}},scales:{y:{ticks:{callback:v=>v+'%'}}}});
+  const sb=document.getElementById('str-body');
+  sb.innerHTML=ALL_STREAMS.map(s=>`<tr data-cat="${s.cat}" data-rate="${s.rate}"><td><strong>${s.n}</strong></td><td><span class="badge ${s.cat==='Engineering'?'b':'g'}">${s.cat==='Engineering'?'Engg':'Non-Engg'}</span></td><td>${s.y24}</td><td>${s.y25}</td><td>${s.y26}</td><td>${s.tot}</td><td>${s.placed}</td><td><span style="font-weight:700;color:${s.rate>=60?'#059669':s.rate>=40?'#d97706':s.rate>0?'#dc2626':'#94a3b8'}">${s.rate}%</span></td></tr>`).join('');
+}
+
+function bSkills(){
+  mk('c-sk-eng','bar',['Class X %','Class XII %','Avg Acad %','SS Score','Apt Score','SS Att %','Apt Att %'],[
+    {label:'Placed',data:[71.7,76.3,80.4,71.4,65.1,49.7,56.7],backgroundColor:'#059669aa',borderRadius:4,borderSkipped:false},
+    {label:'Unplaced',data:[68.8,73.6,76.9,67.2,63.5,41.1,50.4],backgroundColor:'#dc2626aa',borderRadius:4,borderSkipped:false}
+  ],{scales:{y:{min:35,max:90}}});
+  mk('c-sk-neng','bar',['Class X %','Class XII %','Avg Acad %','SS Score','Apt Score'],[
+    {label:'Placed',data:[65.4,72.2,76.3,62.8,61.7],backgroundColor:'#7c3aedaa',borderRadius:4,borderSkipped:false},
+    {label:'Unplaced',data:[62.9,69.4,72.0,58.2,57.5],backgroundColor:'#dc2626aa',borderRadius:4,borderSkipped:false}
+  ],{scales:{y:{min:55,max:82}}});
+}
+
+// ── NAVIGATION ────────────────────────────────────────────────────
+const TITLES={dashboard:'📊 Dashboard Overview',placement:'🏆 Placement Analytics',analysis:'🔬 Engineering vs Non-Engineering',gender:'👥 Gender Analysis',gap:'⚠️ Gap & Root Cause Analysis',streams:'🎯 All Streams Detail',skills:'🧠 Skills & Academic Impact',chatbot:'💬 AI Intelligence Chatbot'};
+function goNav(el){
+  const p=el.dataset.p;
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));
+  document.getElementById('pg-'+p).classList.add('active');
+  el.classList.add('active');
+  document.getElementById('ptitle').textContent=TITLES[p];
+  setTimeout(rebuildAll,60);
+}
+
+let sbOpen=true;
+function toggleSB(){
+  sbOpen=!sbOpen;
+  document.getElementById('sidebar').classList.toggle('mini',!sbOpen);
+  document.getElementById('sb-btn').textContent=sbOpen?'◀ Collapse':'▶';
+  ['logo-txt','ns1','ns2','ns3','ns4'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display=sbOpen?'':'none'});
+  document.querySelectorAll('.nav-item span:last-child,.nav-section').forEach(e=>e.style.display=sbOpen?'':'none');
+}
+
+// ── TABLE HELPERS ─────────────────────────────────────────────────
+function filterTbl(id,q){const ql=q.toLowerCase();document.querySelectorAll(`#${id} tbody tr`).forEach(r=>{r.style.display=r.textContent.toLowerCase().includes(ql)?'':'none'})}
+function sortTbl(id,col){
+  const tb=document.querySelector(`#${id} tbody`);
+  const rows=[...tb.querySelectorAll('tr')];
+  const asc=tb.dataset['s'+col]==='1';tb.dataset['s'+col]=asc?'0':'1';
+  rows.sort((a,b)=>{const av=a.cells[col]?.textContent.trim()||'';const bv=b.cells[col]?.textContent.trim()||'';const an=parseFloat(av),bn=parseFloat(bv);if(!isNaN(an)&&!isNaN(bn))return asc?an-bn:bn-an;return asc?av.localeCompare(bv):bv.localeCompare(av)});
+  rows.forEach(r=>tb.appendChild(r));
+}
+function filterStreams(){
+  const cat=document.getElementById('f-cat').value;
+  const rf=document.getElementById('f-rate').value;
+  document.querySelectorAll('#str-t tbody tr').forEach(r=>{
+    const rc=r.dataset.cat,rr=parseFloat(r.dataset.rate);
+    const cm=!cat||rc===cat;
+    const rm=!rf||(rf==='high'&&rr>=60)||(rf==='mid'&&rr>=40&&rr<60)||(rf==='low'&&rr>0&&rr<40)||(rf==='zero'&&rr===0);
+    r.style.display=(cm&&rm)?'':'none';
+  });
+}
+
+// ── API & CHATBOT ─────────────────────────────────────────────────
+function switchProv(p){
+  PROV=p;
+  document.getElementById('tab-p1').className='api-tab p1'+(p==='p1'?' active':'');
+  document.getElementById('tab-p2').className='api-tab p2'+(p==='p2'?' active':'');
+  document.getElementById('api-key').value='';API_KEY='';
+  document.getElementById('api-stat').textContent='⬤ Not set';document.getElementById('api-stat').style.color='#ef4444';
+}
+function saveKey(){
+  const k=document.getElementById('api-key').value.trim();
+  if(!k){alert('Please paste your API key.');return;}
+  API_KEY=k;
+  document.getElementById('api-stat').textContent='⬤ Key saved ✓';document.getElementById('api-stat').style.color='#059669';
+  document.getElementById('key-status').textContent='⬤ AI key active';document.getElementById('key-status').style.color='#059669';
+  document.getElementById('chat-status').textContent='⚡ RAG: 5,879 students + Placement Analysis Report · AI ready!';
+}
+
+const RAG_SYS=`You are an expert education data analyst AI for Brainware University (BWU), India. You have comprehensive data from two sources: 5,879 student master tracker records (2024-2026) and a detailed Placement Analysis Report. Reason step-by-step. Provide specific numbers, compare years, identify root causes, and give actionable strategic recommendations.
+
+=== OVERALL PLACEMENT (3-YEAR) ===
+2023-24: 47.8% (620/1,297) | 2024-25: 45.2% (1,039/2,301) | 2025-26: 26.6% (607/2,281) | 3-Year: 38.5% (2,266/5,879)
+CRITICAL: 21.2 point drop from 2023-24 to 2025-26. 1,452 registered students unplaced in 2025-26 (71%).
+
+=== ENGINEERING vs NON-ENGINEERING ===
+Engineering 3-yr: 30.5% (869/2,846) | Year-wise: 35.4% → 40.3% → 21.8%
+Non-Engineering 3-yr: 46.1% (1,397/3,033) | Year-wise: 56.4% → 48.6% → 33.8%
+Non-Engg leads by +15.6 pts overall
+
+=== GENDER ANALYSIS ===
+Female: 41.8% (832/1,992) · Male: 36.4% (1,398/3,845) · Female leads +5.4 pts
+Year gaps: 2023-24 +0.9 | 2024-25 +7.4 (peak) | 2025-26 +6.4
+Engg Female: 32.2% vs Engg Male: 30.0% | Non-Engg Female: 46.3% vs Non-Engg Male: 44.9%
+
+=== TOP STREAMS (placement rate) ===
+BSO: 100% | B.Sc Nursing: 92% | DIPLOMA EE: 88.4% | B.Pharma/Bachelor of Pharmacy: 75.9% | Diploma in Pharmacy: 75.9% | BBA HM: 59.1% | MBA: 57.4% | BBA: 54.8% | B.Com: 62.7%
+
+=== ZERO/NEAR-ZERO STREAMS (2025-26) ===
+GNM 3rd Year: 0% | DIPLOMA CIVIL: 0% | M.Sc Applied Psychology: 0% | B.Optometry: 0% | M.Pharmacy: 0% | MCA: 11.1% | DIPLOMA CSE: 10.1% | BTech CSE-DS: 16.5% | BTech CSE-AIML: 20.7%
+
+=== ENGINEERING ACADEMIC BAND IMPACT ===
+85%+ band: 27.3%(2023-24) → 58.9%(2024-25) → 40.4%(2025-26) — consistently best
+<60% band: 66.7%(2023-24) → 22.2%(2024-25) → 0.0%(2025-26) — collapsed
+
+=== SKILLS IMPACT (Placed vs Unplaced) ===
+ENGINEERING:
+- SS Attendance: Placed 49.7% vs Unplaced 41.1% → +8.6 pts → Very High impact
+- Apt Attendance: 56.7% vs 50.4% → +6.3 pts → Very High
+- SS Score: 71.4% vs 67.2% → +4.2 pts → High
+- Avg Academic %: 80.4% vs 76.9% → +3.5 pts → High
+NON-ENGINEERING:
+- SS Score: 62.8% vs 58.2% → +4.6 pts → High
+- Avg Academic %: 76.3% vs 72.0% → +4.3 pts → High
+- Aptitude Score: 61.7% vs 57.5% → +4.2 pts → High
+
+=== ROOT CAUSES — UNPLACED REGISTERED (1,877 students) ===
+No Training/Project (Engg): 97.2% of 1,024 unplaced Engg
+No Skills Listed (Non-Engg): 96.8% of 853 unplaced Non-Engg
+Low Aptitude Attendance <50% (Engg): 37.6%
+Low Academic Average <70%: Engg 14.7% | Non-Engg 16.5%
+Active Backlogs: Engg 7.9% | Non-Engg 7.5%
+Unplaced trend: 2023-24: 99 (14.8%) → 2024-25: 326 (27%) → 2025-26: 1,452 (71%) → CRISIS
+
+=== TRAINING FACTOR (Non-Engineering) ===
+2023-24: With 60.6% vs Without 54.8% → +5.7 pts uplift
+2024-25: With 46.0% vs Without 49.3% → −3.3 pts (negative)
+2025-26: With 36.3% vs Without 32.5% → +3.8 pts
+
+=== TOP COMPANIES ===
+RGCIRC: 81 | MedPlus: 66 | SPARKIIT: 31 | Axis Securities: 27 | HL Mando Anand: 27 | Vijaya Diagnostics: 24 | Rinex Technologies: 23 | Apollo Pharmacy: 22 | Junomoneta: 22
+
+=== PRIORITY INTERVENTIONS ===
+P1 Critical: Mandatory internship for Engg 2025-26 → +7-10 pts
+P1 Critical: Skills profile documentation drive → unlock 826 Non-Engg
+P1 Critical: Aptitude attendance tracking → +18 pts potential
+P2 High: MoU drive for zero-placement streams
+P2 High: Curriculum refresh MCA, BTech CSE-DS
+
+Always: use numbered insights, cite specific data, compare years, give concrete actionable recommendations.`;
+
+const chatHistory=[];
+const chatMsgs=document.getElementById('chat-msgs');
+const chatTa=document.getElementById('chat-ta');
+const sendBtn=document.getElementById('send-btn');
+
+function addBubble(text,role){
+  const row=document.createElement('div');row.className='mrow'+(role==='user'?' user':'');
+  const av=document.createElement('div');av.className='av '+(role==='user'?'usr':'bot');av.textContent=role==='user'?'👤':'🤖';
+  const bub=document.createElement('div');bub.className='bubble '+(role==='err'?'err':role);bub.textContent=text;
+  if(role==='bot'){const s=document.createElement('div');s.className='msg-src';s.textContent='⚡ AI Assistant · RAG: 5,879 students + Placement Analysis Report · '+new Date().toLocaleTimeString();bub.appendChild(s);}
+  row.appendChild(av);row.appendChild(bub);chatMsgs.appendChild(row);chatMsgs.scrollTop=chatMsgs.scrollHeight;
+}
+function showTyping(){
+  const row=document.createElement('div');row.className='mrow';
+  row.innerHTML=`<div class="av bot">🤖</div><div class="bubble bot"><div class="typing"><span></span><span></span><span></span></div></div>`;
+  chatMsgs.appendChild(row);chatMsgs.scrollTop=chatMsgs.scrollHeight;return row;
+}
+async function sendChat(){
+  if(!API_KEY){alert('Please paste your API key at the top and click Save Key ✓ first.');return;}
+  const q=chatTa.value.trim();if(!q||sendBtn.disabled)return;
+  chatTa.value='';chatTa.style.height='38px';
+  addBubble(q,'user');sendBtn.disabled=true;sendBtn.textContent='...';
+  const t=showTyping();chatHistory.push({role:'user',content:q});
+  try{
+    let reply='';
+    if(PROV==='p1'){
+      const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':API_KEY,'anthropic-version':'2023-06-01'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1200,system:RAG_SYS,messages:chatHistory})});
+      if(!r.ok){const e=await r.text();throw new Error('API '+r.status+': '+e.slice(0,200));}
+      const d=await r.json();reply=d.content.map(b=>b.text||'').join('');
+    }else{
+      const msgs=[{role:'system',content:RAG_SYS},...chatHistory];
+      const r=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+API_KEY},body:JSON.stringify({model:'gpt-4o',max_tokens:1200,messages:msgs})});
+      if(!r.ok){const e=await r.text();throw new Error('API '+r.status+': '+e.slice(0,200));}
+      const d=await r.json();reply=d.choices?.[0]?.message?.content||'No response received.';
+    }
+    t.remove();chatHistory.push({role:'assistant',content:reply});addBubble(reply,'bot');
+  }catch(e){
+    t.remove();addBubble('Error: '+e.message+'\n\nPlease check your API key and try again.','err');chatHistory.pop();
+  }
+  sendBtn.disabled=false;sendBtn.textContent='Send ↗';
+}
+function askQ(q){goNav(document.querySelector('[data-p="chatbot"]'));chatTa.value=q;sendChat();}
+chatTa.addEventListener('input',()=>{chatTa.style.height='38px';chatTa.style.height=Math.min(chatTa.scrollHeight,90)+'px'});
+
+window.addEventListener('load',()=>rebuildAll());
+</script>
+</body>
+</html>
